@@ -5,6 +5,7 @@ Electrophysiology (iEEG + EEG) foundation model.
 
 - Paper: [arXiv:2512.19097](https://arxiv.org/abs/2512.19097)
 - This repository has the finetuning code and the pretrained encoders. The pretraining pipeline is not included.
+- Other DIVER projects, including DIVER-1.5 (ICLR 2027), are in the [DIVER-Project](https://github.com/DIVER-Project) organization.
 
 ## WEIGHTS
 
