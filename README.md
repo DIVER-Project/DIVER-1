@@ -11,10 +11,12 @@ Electrophysiology (iEEG + EEG) foundation model.
 
 Two pretrained encoders are released. Pick the one that matches your data:
 
-| File | Pretrained on | Patch | Width × depth | Params | Example use | braindecode / Hugging Face |
-|---|---|---|---|---|---|---|
-| `ieeg_pretrained_weights.pt` | iEEG only | 0.1 s (`--patch_size 50`) | 256 × 12 (Tiny) | 12.7M | iEEG tasks (Neuroprobe) | [braindecode/DIVER-1-0.1s-tiny](https://huggingface.co/braindecode/DIVER-1-0.1s-tiny) |
-| `i_eeg_pretrained_weights.pt` | iEEG + scalp EEG | 1 s (`--patch_size 500`) | 512 × 12 (Small) | 50.6M | scalp EEG tasks (FACED, PhysioNet-MI, MentalArithmetic) | [braindecode/DIVER-1-1s-small](https://huggingface.co/braindecode/DIVER-1-1s-small) |
+| Model name | File | Pretrained on | Patch | Width × depth | Params | Example use | braindecode / Hugging Face |
+|---|---|---|---|---|---|---|---|
+| **DIVER-1-0.1s-Tiny** | `ieeg_pretrained_weights.pt` | iEEG only | 0.1 s (`--patch_size 50`) | 256 × 12 | 12.7M | iEEG tasks (Neuroprobe) | [braindecode/DIVER-1-0.1s-tiny](https://huggingface.co/braindecode/DIVER-1-0.1s-tiny) |
+| **DIVER-1-1s-Small (iEEG+EEG)** | `i_eeg_pretrained_weights.pt` | iEEG + scalp EEG | 1 s (`--patch_size 500`) | 512 × 12 | 50.6M | scalp EEG tasks (FACED, PhysioNet-MI, MentalArithmetic) | [braindecode/DIVER-1-1s-small](https://huggingface.co/braindecode/DIVER-1-1s-small) |
+
+**Reporting results:** the variants differ in patch length, width and pretraining data, so please name the variant you used (e.g. "DIVER-1-0.1s-Tiny") in your text and tables, not just "DIVER-1".
 
 SHA-256:
 - `ieeg_pretrained_weights.pt`: `b812093779fb5cf1b76e18f8307df4136b67b008b6cd94c6be75fa286a87864c`
