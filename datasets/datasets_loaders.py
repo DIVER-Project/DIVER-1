@@ -14,11 +14,10 @@ from typing import Any, Callable, Tuple, Union
 from datasets.dataloader_utils import collate_fn_for_data_info_finetuning
 from utils.util import to_tensor
 
-# insert your neuroprobe module path
-# module_path = "/your/path/to/neuroprobe"
-# if module_path not in sys.path:
-#     sys.path.append(module_path)
-# import neuroprobe
+# Neuroprobe: set NEUROPROBE_PATH to the root of your neuroprobe checkout (see README).
+module_path = os.environ.get("NEUROPROBE_PATH")
+if module_path and module_path not in sys.path:
+    sys.path.append(module_path)
 
 
 from moabb.datasets import BNCI2014_001
@@ -703,7 +702,8 @@ class NeuroprobeCustomDataset(BaseCustomDataset):
         self.ieeg_scaling_factor = 2.0
         self.lip_from_btb={}
         for s in range(1,11): 
-            csv_path = f"/sub_{s}.csv" #insert the preprocessed csv file
+            # BrainTreebank electrode localization: <BTB_LOCALIZATION_DIR>/sub_<n>/depth-wm.csv (columns Electrode, L, I, P)
+            csv_path = os.path.join(os.environ["BTB_LOCALIZATION_DIR"], f"sub_{s}", "depth-wm.csv")
             df = pd.read_csv(csv_path)
             order = ['L', 'I', 'P'] 
             channel_dict = {}
