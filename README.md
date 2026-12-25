@@ -23,10 +23,11 @@ conda activate my-env-name
 - Example scripts are currently implemented on the following downstream tasks; Neuroprobe, FACED, Physionet-MI, MentalArithmetic.
 - For Neuroprobe downstream tasks you need three things besides this repository:
   1. A Neuroprobe checkout that supports the `DIVER_preprocess` option of `BrainTreebankSubject`
-     https://github.com/DIVER-Project/neuroprobe, branch `forDIVER` (our fork; the upstream repository does not have this option).
+     https://github.com/DIVER-Project/neuroprobe (our fork; the upstream repository does not have this option).
      Point to it with `export NEUROPROBE_PATH=/your/path/to/neuroprobe`.
   2. BrainTreebank data preprocessed with `preprocessing/preprocessing_for_neuroprobe.py`, in the folder named by
-     `export ROOT_DIR_BRAINTREEBANK=/your/path/to/BrainTreebank`.
+     `export ROOT_DIR_BRAINTREEBANK=/your/path/to/BrainTreebank`. It writes an unclipped file (`--neuroprobe_clip 1`, used by
+     `scripts/finetune_neuroprobe.sh`) and a file clipped to ±200 µV (`--neuroprobe_clip 200`).
   3. The BrainTreebank electrode localization files (`localization/sub_<n>/depth-wm.csv`):
      `export BTB_LOCALIZATION_DIR=/your/path/to/BrainTreebank/localization`.
 
