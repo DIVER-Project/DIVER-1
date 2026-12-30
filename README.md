@@ -20,24 +20,39 @@ conda activate my-env-name
 - Finetuning model: models/finetune_model.py
 
 ## FINETUNE 
-- Example scripts are currently implemented on the following downstream tasks; Neuroprobe, FACED, Physionet-MI, MentalArithmetic.
+- Example scripts are currently implemented on the following downstream tasks; Neuroprobe, MAYO, FACED, Physionet-MI, MentalArithmetic.
 - For Neuroprobe downstream tasks you need three things besides this repository:
   1. A Neuroprobe checkout that supports the `DIVER_preprocess` option of `BrainTreebankSubject`
-     https://github.com/DIVER-Project/neuroprobe (our fork; the upstream repository does not have this option).
+     https://github.com/DIVER-Project/neuroprobe (our fork, being opened; the upstream repository does not have this option).
      Point to it with `export NEUROPROBE_PATH=/your/path/to/neuroprobe`.
   2. BrainTreebank data preprocessed with `preprocessing/preprocessing_for_neuroprobe.py`, in the folder named by
      `export ROOT_DIR_BRAINTREEBANK=/your/path/to/BrainTreebank`. It writes an unclipped file (`--neuroprobe_clip 1`, used by
      `scripts/finetune_neuroprobe.sh`) and a file clipped to ±200 µV (`--neuroprobe_clip 200`).
   3. The BrainTreebank electrode localization files (`localization/sub_<n>/depth-wm.csv`):
      `export BTB_LOCALIZATION_DIR=/your/path/to/BrainTreebank/localization`.
+- For MAYO (seizure detection), download the clips and test labels of the
+  [UPenn and Mayo Clinic seizure detection challenge](https://www.kaggle.com/c/seizure-detection), then:
+  ```bash
+  export MAYO_DATA_ROOT=/your/path/to/clips              # contains Patient_1 ... Patient_8
+  export MAYO_TEST_LABEL_PATH=/your/path/to/test_labels.csv
+  python preprocessing/preprocessing_for_mayo.py --output_dir /your/path/to/preprocessed/mayo --overlap 5
+  ```
+  This joins the 1 s clips into 6 s windows (1 s stride). A window is labelled seizure if any of its clips is.
+  Set `--datasets_dir` in `scripts/finetune_mayo.sh` to the output folder. The script finetunes the 1 s iEEG model
+  (`ieeg_1s_pretrained_weights.pt`).
+  Note: we have run this code end to end on a small subset, but have not yet reproduced the paper's MAYO score with this
+  cleaned-up version. Please open an issue if your numbers differ.
 
 ## WEIGHTS
 
-Download from the Hugging Face Hub and put the files in `./weights/`:
+`ieeg_pretrained_weights.pt` and `i_eeg_pretrained_weights.pt` are on
+[Google Drive](https://drive.google.com/drive/folders/1Wmv36jifjE0Jj6noGOFFsqRzK-4xnj1b?usp=share_link).
+
+All three files will also be on the Hugging Face Hub (the repository is being opened; until then this command asks for a login).
+Put the files in `./weights/`:
 ```bash
 huggingface-cli download DIVER-Project/DIVER-1 --local-dir ./weights
 ```
-Mirror: [Google Drive](https://drive.google.com/drive/folders/1Wmv36jifjE0Jj6noGOFFsqRzK-4xnj1b?usp=share_link)
 
 | File | Model | Pretraining | `--width` | `--patch_size` | Paper (arXiv 2512.19097 v3) |
 |---|---|---|---|---|---|
