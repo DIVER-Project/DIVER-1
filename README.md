@@ -23,7 +23,7 @@ conda activate my-env-name
 - Example scripts are currently implemented on the following downstream tasks; Neuroprobe, MAYO, FACED, Physionet-MI, MentalArithmetic.
 - For Neuroprobe downstream tasks you need three things besides this repository:
   1. A Neuroprobe checkout that supports the `DIVER_preprocess` option of `BrainTreebankSubject`
-     https://github.com/DIVER-Project/neuroprobe (our fork, being opened; the upstream repository does not have this option).
+     https://github.com/DIVER-Project/neuroprobe (our fork; the upstream repository does not have this option).
      Point to it with `export NEUROPROBE_PATH=/your/path/to/neuroprobe`.
   2. BrainTreebank data preprocessed with `preprocessing/preprocessing_for_neuroprobe.py`, in the folder named by
      `export ROOT_DIR_BRAINTREEBANK=/your/path/to/BrainTreebank`. It writes an unclipped file (`--neuroprobe_clip 1`, used by
