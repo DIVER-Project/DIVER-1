@@ -1435,16 +1435,19 @@ class MAYOLoadDataset(BaseLoadDataset):
         self.seed = params.seed
         self.subject_id = params.mayo_subject
         self.eval_name = params.mayo_eval_name
+        self.split = params.mayo_split
         self.model_type = params.mayo_model_type
         self.patch_size = params.mayo_patchsize
 
     def prepare_datasets(self):
         transform=None
         data_path=self.datasets_dir  # output folder of preprocessing/preprocessing_for_mayo.py
-        train_data_path = f'{data_path}/Patient_{self.subject_id}_train_data.npy'
-        train_label_path = f'{data_path}/Patient_{self.subject_id}_train_labels.npy'
-        test_data_path = f'{data_path}/Patient_{self.subject_id}_test_data.npy'
-        test_label_path = f'{data_path}/Patient_{self.subject_id}_test_labels.npy'
+        # File names follow the challenge. The paper trained on the challenge's test clips and tested on its training clips.
+        train_split, test_split = ('test', 'train') if self.split == 'paper' else ('train', 'test')
+        train_data_path = f'{data_path}/Patient_{self.subject_id}_{train_split}_data.npy'
+        train_label_path = f'{data_path}/Patient_{self.subject_id}_{train_split}_labels.npy'
+        test_data_path = f'{data_path}/Patient_{self.subject_id}_{test_split}_data.npy'
+        test_label_path = f'{data_path}/Patient_{self.subject_id}_{test_split}_labels.npy'
 
         train_val_data = np.load(train_data_path)
         train_val_label = np.load(train_label_path)

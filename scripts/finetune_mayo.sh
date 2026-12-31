@@ -35,6 +35,7 @@ for seed in "${seed_list[@]}"; do
       --frozen False \
       --mayo_subject "${s}" \
       --mayo_eval_name "overlaps_traintestchange" \
+      --mayo_split paper \
       --mayo_model_type DIVER
   done
 done

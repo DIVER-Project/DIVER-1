@@ -69,6 +69,8 @@ def get_parser_args(parser):
     parser.add_argument('--neuroprobe_patchsize', type=int, default=500, help="neuroprobe patchsize")
     parser.add_argument('--mayo_subject', type=int, default=1, help='mayo subject no')
     parser.add_argument('--mayo_eval_name', type=str, default=None, help='mayo_eval_name')
+    parser.add_argument('--mayo_split', type=str, default='paper', choices=['paper', 'challenge'],
+                        help='paper: train on the challenge test clips, test on its training clips (as in the paper). challenge: the challenge\'s own split')
     parser.add_argument('--mayo_model_type', type=str, default='DIVER', help='mayo model type')
     parser.add_argument('--mayo_patchsize', type=int, default=500, help="mayo patchsize")
     parser.add_argument('--moabb_task', type=str, default='', help='set benchmark in moabb')
