@@ -45,14 +45,14 @@ conda activate my-env-name
 
 ## WEIGHTS
 
-`ieeg_pretrained_weights.pt` and `i_eeg_pretrained_weights.pt` are on
-[Google Drive](https://drive.google.com/drive/folders/1Wmv36jifjE0Jj6noGOFFsqRzK-4xnj1b?usp=share_link).
-
-All three files will also be on the Hugging Face Hub (the repository is being opened; until then this command asks for a login).
-Put the files in `./weights/`:
+There are three models: a **0.1 s** and a **1 s** iEEG model (the two in the paper), and a larger 1 s model trained on iEEG and scalp EEG.
+Download them from [Hugging Face](https://huggingface.co/DIVER-Project/DIVER-1) into `./weights/`:
 ```bash
 huggingface-cli download DIVER-Project/DIVER-1 --local-dir ./weights
 ```
+
+`ieeg_pretrained_weights.pt` and `i_eeg_pretrained_weights.pt` are also on
+[Google Drive](https://drive.google.com/drive/folders/1Wmv36jifjE0Jj6noGOFFsqRzK-4xnj1b?usp=share_link).
 
 | File | Model | Pretraining | `--width` | `--patch_size` | Paper (arXiv 2512.19097 v3) |
 |---|---|---|---|---|---|
