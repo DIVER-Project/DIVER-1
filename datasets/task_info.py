@@ -33,4 +33,7 @@ def task_dict(params):
                         downstream_task_info['num_channels'] = downstream_task_info['num_channels']['full_true']
         else:
             raise ValueError("neuroprobe_evaltype must in ssdm, sssm, dsdm ")
+    elif params.downstream_dataset == "mayo":
+        if not isinstance(downstream_task_info['num_channels'], int):
+            downstream_task_info['num_channels'] = downstream_task_info['num_channels'][f'sub_{params.mayo_subject}']
     return downstream_task_info

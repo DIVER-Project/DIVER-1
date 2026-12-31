@@ -165,6 +165,30 @@ neuroprobe_task_dict = {
     "Neuroprobe": common_neuroprobe_setting
 }
 
+mayo_channel_dict={
+    "sub_1": 68,
+    "sub_2": 16, 
+    "sub_3": 55,
+    "sub_4": 72,
+    "sub_5": 64,
+    "sub_6": 30,
+    "sub_7": 36,
+    "sub_8": 16,  
+}
+
+common_mayo_setting = {
+    "task_type": "classification",
+    "target_dynamics": "discrete",
+    "consistent_channels": True,
+    "num_channels": mayo_channel_dict,  #* number of channels per subject
+    "num_seconds": 6,
+    "num_targets": 2,
+}
+
+mayo_task_dict = {
+    "mayo": common_mayo_setting
+}
+
 podcast_channel_dict = {
     "sub_1": 99,
     "sub_2": 90,
@@ -195,12 +219,12 @@ for task_dict in [torcheeg_task_dict, add_task_dict]:
     for task in task_dict:
         task_dict[task]["modality"] = "EEG"
         
-for task in [neuroprobe_task_dict, podcast_task_dict]:
+for task in [neuroprobe_task_dict, mayo_task_dict, podcast_task_dict]:
     for task in task_dict:
         task_dict[task]["modality"] = "iEEG"
 
 EEG_TASK_DICT = {**torcheeg_task_dict, **add_task_dict}
-iEEG_TASK_DICT = {**neuroprobe_task_dict, **podcast_task_dict}
+iEEG_TASK_DICT = {**neuroprobe_task_dict, **mayo_task_dict, **podcast_task_dict}
 
 
 FINAL_TASK_DICT = {

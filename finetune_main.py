@@ -32,7 +32,7 @@ def get_parser_args(parser):
     parser.add_argument('--dropout', type=float, default=0.1, help='dropout')
     
     parser.add_argument('--downstream_dataset', type=str, default='FACED',
-                        help='[FACED, SEED-V, PhysioNet-MI, SHU-MI, ISRUC, CHB-MIT, BCIC2020-3, Mumtaz2016, SEED-VIG, MentalArithmetich, TUEV, TUAB, BCIC-IV-2a, Neuroprobe, MOABB, Podcast]')
+                        help='[FACED, SEED-V, PhysioNet-MI, SHU-MI, ISRUC, CHB-MIT, BCIC2020-3, Mumtaz2016, SEED-VIG, MentalArithmetich, TUEV, TUAB, BCIC-IV-2a, Neuroprobe, mayo, MOABB, Podcast]')
     parser.add_argument('--num_workers', type=int, default=16, help='num_workers')
     parser.add_argument('--label_smoothing', type=float, default=0.1, help='label_smoothing')
     parser.add_argument('--patch_sampling_rate', type=int, default=500, help='patch_sampling_rate (default: 500Hz)')
@@ -67,6 +67,10 @@ def get_parser_args(parser):
     parser.add_argument('--neuroprobe_allow_corrupted', type=str2bool, default=False, help='whether to allow corrupted data in neuroprobe dataset') 
     parser.add_argument('--neuroprobe_clip', type=int, default=200, help='neuroprobe data clip range (pretraining was done in 200uv)')
     parser.add_argument('--neuroprobe_patchsize', type=int, default=500, help="neuroprobe patchsize")
+    parser.add_argument('--mayo_subject', type=int, default=1, help='mayo subject no')
+    parser.add_argument('--mayo_eval_name', type=str, default=None, help='mayo_eval_name')
+    parser.add_argument('--mayo_model_type', type=str, default='DIVER', help='mayo model type')
+    parser.add_argument('--mayo_patchsize', type=int, default=500, help="mayo patchsize")
     parser.add_argument('--moabb_task', type=str, default='', help='set benchmark in moabb')
     parser.add_argument('--paradigm', type=str, default='motor_imagery', choices=['motor_imagery', 'leftright_imagery'] , help='set prediction paradigm for moabb')
     parser.add_argument('--num_channels', type=int, default=22, help='set num of channels for moabb sub dataset')

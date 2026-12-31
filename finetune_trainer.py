@@ -40,7 +40,7 @@ class Trainer(object):
             self.optimizer, T_max=self.params.epochs * self.data_length, eta_min=self.params.lr*1e-2
             )
         
-        if params.downstream_dataset in ["Neuroprobe", "MentalArithmetich", "Mumtaz2016", "SHU-MI", "CHB-MIT", "TUAB"]:
+        if params.downstream_dataset in ["Neuroprobe", "mayo", "MentalArithmetich", "Mumtaz2016", "SHU-MI", "CHB-MIT", "TUAB"]:
             self.task_type = "classification_binary"
             self.criterion  = BCEWithLogitsLoss().cuda() 
         elif params.downstream_dataset in ["FACED", "PhysioNet-MI", "BCIC2020-3", "ISRUC", "SEED-V", "TUEV"]:

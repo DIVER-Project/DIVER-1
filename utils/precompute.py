@@ -12,10 +12,13 @@ def bring_feature_dataloaders(params, data_loader, model, device):
         except Exception:
             split_sizes[split_name] = None
 
+    # These two names only label the feature cache. finetune_main.py has no such options, so build them here.
+    backbone_config = getattr(params, "backbone_config", None) or f"DIVER_w{params.width}_d{params.depth}_p{params.patch_size}"
+    feature_extraction_type = getattr(params, "feature_extraction_type", None) or "org_x_position_features"
     cache_id = manager.make_cache_id(
-        backbone_config_name=params.backbone_config,
+        backbone_config_name=backbone_config,
         ft_config_name=params.ft_config,
-        feature_extraction_type=params.feature_extraction_type,
+        feature_extraction_type=feature_extraction_type,
         foundation_dir=params.foundation_dir,
         patch_sampling_rate=params.patch_sampling_rate,
         splits=split_sizes,

@@ -14,11 +14,10 @@ from typing import Any, Callable, Tuple, Union
 from datasets.dataloader_utils import collate_fn_for_data_info_finetuning
 from utils.util import to_tensor
 
-# insert your neuroprobe module path
-# module_path = "/your/path/to/neuroprobe"
-# if module_path not in sys.path:
-#     sys.path.append(module_path)
-# import neuroprobe
+# Neuroprobe: set NEUROPROBE_PATH to the root of your neuroprobe checkout (see README).
+module_path = os.environ.get("NEUROPROBE_PATH")
+if module_path and module_path not in sys.path:
+    sys.path.append(module_path)
 
 
 from moabb.datasets import BNCI2014_001
@@ -51,7 +50,7 @@ def get_loader(dataset_name, params):
         data_loader = get_moabb_loader(dataset_name, params)
     elif dataset_name == 'deap':
         data_loader = get_deap_loader(dataset_name, params)
-    elif dataset_name in {'neuroprobe', 'faced', 'physionet', 'podcast', 'isruc', 'chbmit', 'mumtaz2016', 'mentalarithmetich', 'tuev', 'tuab'}:
+    elif dataset_name in {'neuroprobe', 'mayo', 'faced', 'physionet', 'podcast', 'isruc', 'chbmit', 'mumtaz2016', 'mentalarithmetich', 'tuev', 'tuab'}:
         loader = get_dataset_loader(dataset_name, params)
         data_loader = loader.get_data_loader()
     return data_loader
@@ -703,7 +702,8 @@ class NeuroprobeCustomDataset(BaseCustomDataset):
         self.ieeg_scaling_factor = 2.0
         self.lip_from_btb={}
         for s in range(1,11): 
-            csv_path = f"/sub_{s}.csv" #insert the preprocessed csv file
+            # BrainTreebank electrode localization: <BTB_LOCALIZATION_DIR>/sub_<n>/depth-wm.csv (columns Electrode, L, I, P)
+            csv_path = os.path.join(os.environ["BTB_LOCALIZATION_DIR"], f"sub_{s}", "depth-wm.csv")
             df = pd.read_csv(csv_path)
             order = ['L', 'I', 'P'] 
             channel_dict = {}
@@ -1358,6 +1358,116 @@ class BCICIVCustomDataset(LMDBCustomDataset):
     assert NotImplementedError("BCIC-IV dataset is not implemented yet")
     pass
 
+class MAYOCustomDataset(BaseCustomDataset):
+    def initialize_dataset(self, return_info = True):
+        self.return_info = return_info
+        self.ieeg_scaling_factor = 2.0
+
+    def _get_data_info_dict(self, C):
+        data_info_dict={}
+        data_info_dict['xyz_id'] = [ [np.nan, np.nan, np.nan] for i in range(C)]
+        data_info_dict['modality'] = 'iEEG'
+        data_info_dict['coord_subtype'] = [ None for i in range(C)]
+        data_info_dict['subject_id'] = "MAYO_" + str(self.subject_id)
+        data_info_dict['Dataset'] = 'MAYO'
+    
+        return data_info_dict
+
+    def _data_patcher(self, X, patchsize):
+        if len(X.shape) != 2:
+            raise ValueError("Input data should be 2D array (C, N) for patching, but got 3D") 
+        elif len(X.shape) == 2:    
+            C, N = X.shape
+            if N // patchsize < 1:
+                raise ValueError(f"Input length {N} is shorter than the patch size {patchsize}.")
+            num_patches = N // patchsize
+            X = X[ :, :num_patches * patchsize] 
+            X = X.reshape( C, num_patches, patchsize)
+            return X 
+
+    def _compute_power(self, data, fs=250):
+        device = data.device
+        data = data.cpu().numpy()
+        f, Pxx_den = signal.periodogram(data, fs)
+
+        f_thres = [4, 8, 13, 30, 50, 70, 90, 110, 128]
+        poses = []
+        for fi in range(len(f_thres) - 1):
+            cond1_pos = np.where(f_thres[fi] < f)[0]
+            cond2_pos = np.where(f_thres[fi + 1] >= f)[0]
+            poses.append(np.intersect1d(cond1_pos, cond2_pos))
+
+        ori_shape = Pxx_den.shape[:-1]
+        Pxx_den = Pxx_den.reshape(-1, len(f))
+        band_sum = [np.sum(Pxx_den[:, band_pos], axis=-1) + 1 for band_pos in poses]
+        band_sum = [np.log10(_band_sum)[:, np.newaxis] for _band_sum in band_sum]
+        band_sum = np.concatenate(band_sum, axis=-1)
+        ori_shape += (8,)
+        band_sum = band_sum.reshape(ori_shape)
+        return torch.tensor(band_sum).to(device)
+
+    def __getitem__(self, idx):
+        orig_data = self.db[idx]['data']
+        label = self.db[idx]['label']
+        C, N = orig_data.shape
+        data = to_tensor(orig_data)
+        data= self._data_patcher(data,self.patch_size).to(torch.float) 
+        if data.shape[2] != self.patch_size:
+            raise ValueError(f"{data.shape[2]} length,but {self.patch_size} size patch is need")
+        if self.model_type == "DIVER":
+            data = data.to(torch.float) / self.ieeg_scaling_factor
+        else:
+            data = data.to(torch.float)
+        
+        data_info = self._get_data_info_dict(C)
+        if self.transform is not None:
+            data = self.transform(data)
+        if self.return_info:
+            return data, label, data_info
+        else:
+            return data, label
+
+class MAYOLoadDataset(BaseLoadDataset):
+    def __init__(self, dataset_class, params):
+        self.params = params
+        self.datasets_dir = params.datasets_dir
+        self.dataset_class = dataset_class
+        self.seed = params.seed
+        self.subject_id = params.mayo_subject
+        self.eval_name = params.mayo_eval_name
+        self.model_type = params.mayo_model_type
+        self.patch_size = params.mayo_patchsize
+
+    def prepare_datasets(self):
+        transform=None
+        data_path=self.datasets_dir  # output folder of preprocessing/preprocessing_for_mayo.py
+        train_data_path = f'{data_path}/Patient_{self.subject_id}_train_data.npy'
+        train_label_path = f'{data_path}/Patient_{self.subject_id}_train_labels.npy'
+        test_data_path = f'{data_path}/Patient_{self.subject_id}_test_data.npy'
+        test_label_path = f'{data_path}/Patient_{self.subject_id}_test_labels.npy'
+
+        train_val_data = np.load(train_data_path)
+        train_val_label = np.load(train_label_path)
+        train_val_idx=np.arange(0,len(train_val_label))
+
+        random.seed(self.seed)
+        random.shuffle(train_val_idx)      
+        n1 = int(len(train_val_idx) * 0.9)
+        train_data = train_val_data[train_val_idx][:n1]
+        val_data = train_val_data[train_val_idx][n1:]
+        train_label = train_val_label[train_val_idx][:n1]
+        val_label = train_val_label[train_val_idx][n1:]
+        test_data = np.load(test_data_path)
+        test_label = np.load(test_label_path)
+        self.db_train=[{"data":train_data[i],"label":train_label[i]} for i in range(len(train_data))]
+        self.db_val=[{"data":val_data[i],"label":val_label[i]} for i in range(len(val_data))]
+        self.db_test=[{"data":test_data[i],"label":test_label[i]} for i in range(len(test_data))]
+
+        train_set = self.dataset_class(self.datasets_dir,db=self.db_train, eval_name = self.eval_name, model_type = self.model_type, patch_size=self.patch_size, transform=transform)
+        val_set = self.dataset_class(self.datasets_dir,db=self.db_val,eval_name = self.eval_name, model_type = self.model_type, patch_size=self.patch_size)
+        test_set = self.dataset_class(self.datasets_dir,db=self.db_test,eval_name = self.eval_name, model_type = self.model_type,patch_size=self.patch_size)
+        return train_set, val_set, test_set
+
 def get_dataset_loader(dataset_name, params):
     dataset_name = dataset_name.lower()
     
@@ -1371,6 +1481,7 @@ def get_dataset_loader(dataset_name, params):
         'mentalarithmetich': (LMDBLoadDataset, StressCustomDataset), 
         'tuev': (TUEVLoadDataset, TUEVCustomDataset),
         'neuroprobe': (NeuroprobeLoadDataset,NeuroprobeCustomDataset),
+        'mayo': (MAYOLoadDataset, MAYOCustomDataset),
         'podcast': (PodcastAdhocLoadDataset, PodcastAdhocDataset),
         'tuab': (TUEVLoadDataset, TUABCustomDataset),
     }

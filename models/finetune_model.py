@@ -20,8 +20,9 @@ class FineTuneModel(nn.Module):
             self.backbone = DIVER(d_model=width, e_layer=depth, mup=mup, patch_size=patch_size)
             if params.mup_weights:
                 def _backbone_builder(w: int, d: int):
-                    self.backbone= DIVER(d_model=w, e_layer=d, mup=True, patch_size=patch_size)
-                    return self.backbone
+                    # Build a throwaway model for the muP base shapes. Do not assign it to self.backbone:
+                    # that left the backbone at width 512 whenever the base-shape file did not exist yet.
+                    return DIVER(d_model=w, e_layer=d, mup=True, patch_size=patch_size)
                 identifier="DIVER_iEEG_FINAL_model" 
                 if patch_size==50:
                     identifier += "_patch50"
