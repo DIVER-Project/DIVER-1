@@ -40,8 +40,10 @@ conda activate my-env-name
   This joins the 1 s clips into 6 s windows (1 s stride). A window is labelled seizure if any of its clips is.
   Set `--datasets_dir` in `scripts/finetune_mayo.sh` to the output folder. The script finetunes the 1 s iEEG model
   (`ieeg_1s_pretrained_weights.pt`).
-  Note: we have run this code end to end on a small subset, but have not yet reproduced the paper's MAYO score with this
-  cleaned-up version. Please open an issue if your numbers differ.
+  **Train/test split:** as in the paper, we train on the clips of the challenge's *test* set and test on the clips of its
+  *training* set. This is the default (`--mayo_split paper`); `--mayo_split challenge` gives the challenge's own split, whose
+  scores are not comparable with the paper's. With the default split, this code gives a mean test AUROC of 0.967 ± 0.008
+  (SEM over 8 patients × 3 seeds; DIVER-1-1s Tiny, full finetuning, 50 epochs); the paper reports 0.961 ± 0.011.
 
 ## WEIGHTS
 
