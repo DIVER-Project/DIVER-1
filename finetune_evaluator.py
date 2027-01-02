@@ -64,7 +64,7 @@ class Evaluator:
         metrics = {f"{prefix}{k}": v for k, v in metrics.items()}
         return metrics
     
-    def evaluate(self, model, task_type, criterion=None, mode="val", use_amp=False, amp_dtype=None):
+    def evaluate(self, model, task_type, criterion=None, mode="val", use_amp=False, amp_dtype=None, input_norm_factor=100):
         model.eval()
         
         truths = []
@@ -74,7 +74,7 @@ class Evaluator:
         
         with torch.no_grad(), torch.autocast(device_type = 'cuda', dtype=amp_dtype, enabled=use_amp):
             for x, y, data_info_list in tqdm(self.data_loader, mininterval=1):
-                x = x.cuda()
+                x = x.cuda() / input_norm_factor  # same scale as in training
                 y = y.cuda()
 
                 pred_logits = model(x, data_info_list=data_info_list)

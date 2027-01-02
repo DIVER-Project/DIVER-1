@@ -56,6 +56,7 @@ class Trainer(object):
                 self.criterion = MSELoss().cuda()
 
     def train(self, input_norm_factor=100):
+        eval_norm_factor = 1.0 if self.params.precompute_features else input_norm_factor  # as in the training loop below
         for epoch in range(self.params.epochs):
             self.model.train()
 
@@ -91,7 +92,7 @@ class Trainer(object):
             self.model.eval()
 
             with torch.no_grad(), torch.autocast(device_type = 'cuda', dtype=amp_dtype, enabled=self.params.use_amp):
-                val_metrics = self.val_eval.evaluate(self.model, task_type=self.task_type, criterion=self.criterion, mode="val", use_amp=self.params.use_amp, amp_dtype=amp_dtype)
+                val_metrics = self.val_eval.evaluate(self.model, task_type=self.task_type, criterion=self.criterion, mode="val", use_amp=self.params.use_amp, amp_dtype=amp_dtype, input_norm_factor=eval_norm_factor)
                 val_loss = val_metrics.get('val_loss', float('nan'))
 
                 self._print_metrics(epoch, losses, val_loss, start_time, val_metrics)
@@ -112,7 +113,7 @@ class Trainer(object):
         base_model.load_state_dict(self.early_stopper.best_model_states)
         with torch.no_grad():
             print("***************************Test************************")
-            test_metrics = self.test_eval.evaluate(self.model, task_type=self.task_type, criterion=self.criterion, mode="test", use_amp=self.params.use_amp, amp_dtype=amp_dtype)
+            test_metrics = self.test_eval.evaluate(self.model, task_type=self.task_type, criterion=self.criterion, mode="test", use_amp=self.params.use_amp, amp_dtype=amp_dtype, input_norm_factor=eval_norm_factor)
             print("***************************Test results************************")
             self._print_metrics(epoch, losses, val_loss, start_time, test_metrics)
             model_path = os.path.join(self.params.model_dir, "best_state.pth")
