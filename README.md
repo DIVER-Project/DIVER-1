@@ -42,8 +42,8 @@ conda activate my-env-name
   (`ieeg_1s_pretrained_weights.pt`).
   **Train/test split:** as in the paper, we train on the clips of the challenge's *test* set and test on the clips of its
   *training* set. This is the default (`--mayo_split paper`); `--mayo_split challenge` gives the challenge's own split, whose
-  scores are not comparable with the paper's. With the default split, this code gives a mean test AUROC of 0.948 ± 0.012
-  (SEM over 8 patients × 3 seeds; DIVER-1-1s Tiny, full finetuning); the paper reports 0.961 ± 0.011.
+  scores are not comparable with the paper's. With the default split, this code gives a mean test AUROC of 0.967 ± 0.008
+  (SEM over 8 patients × 3 seeds; DIVER-1-1s Tiny, full finetuning, 50 epochs); the paper reports 0.961 ± 0.011.
 
 ## WEIGHTS
 
